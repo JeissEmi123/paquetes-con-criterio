@@ -47,6 +47,7 @@ create table motivo_evento (
 
 insert into motivo_evento(codigo, descripcion) values
 ('duplicate_event', 'El id_evento ya fue procesado'),
+('invalid_payload', 'Payload inválido o incompleto'),
 ('invalid_dimensions', 'Dimensiones faltantes o inválidas'),
 ('out_of_expected_range', 'Dimensiones fuera de rango esperado');
 

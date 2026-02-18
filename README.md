@@ -52,7 +52,7 @@ curl -X POST http://localhost:3000/events/package-scan \
 
 Respuesta:
 - `status`: `accepted | accepted_with_warnings | rejected`
-- `reasons`: lista de códigos de motivo
+- `reasons`: lista de códigos de motivo (incluye `invalid_payload` si el JSON es inválido)
 - `normalizedEvent`: evento normalizado (cm/kg) o `null` si se rechaza
 
 ## Flujo a alto nivel
@@ -63,6 +63,7 @@ Respuesta:
 
 ## Reglas implementadas
 - Idempotencia por `eventId`: eventos duplicados se rechazan con `duplicate_event`.
+- Payload inválido o incompleto: `invalid_payload` (rechazo).
 - Dimensiones inválidas (<=0 o no numéricas): `invalid_dimensions` (rechazo).
 - Dimensiones fuera de rango esperado (> 500cm): `out_of_expected_range` (advertencia).
 - Campos extra: tolerados (no rompen el parseo).

@@ -106,4 +106,19 @@ describe("ProcessPackageScanUseCase", () => {
 
     expect(parsed.success).toBe(true);
   });
+
+  it("rechaza payload inválido con invalid_payload", () => {
+    const parsed = PackageScanSchema.safeParse({
+      eventId: "evt_bad_payload",
+      source: "edge-camera",
+      timestamp: "2026-01-20T10:15:00Z",
+      package: {
+        trackingId: "PKG-001",
+        // dimensions faltantes
+        weight: { value: 25, unit: "kg" }
+      }
+    });
+
+    expect(parsed.success).toBe(false);
+  });
 });

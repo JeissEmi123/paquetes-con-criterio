@@ -42,7 +42,7 @@ export function createPackageScanController(useCase: ProcessPackageScanUseCase) 
     if (!parsed.success) {
       return res.status(400).json({
         status: "rejected",
-        reasons: ["invalid_dimensions"],
+        reasons: ["invalid_payload"],
         normalizedEvent: null
       });
     }

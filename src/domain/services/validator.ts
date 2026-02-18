@@ -8,24 +8,18 @@ export type ValidationResult = {
 };
 
 export function validateNormalized(e: NormalizedPackageScanEvent): ValidationResult {
-  const { lengthCm, widthCm, heightCm } = e.package.dimensions;
-
   const fatals: ReasonCode[] = [];
   const warnings: ReasonCode[] = [];
   const context: Record<string, unknown> = {};
 
-  if (!isFinitePositive(lengthCm) || !isFinitePositive(widthCm) || !isFinitePositive(heightCm)) {
-    fatals.push("invalid_dimensions");
-    return { fatals, warnings, context };
-  }
-
-  const maxCm = 500;
-  const over = lengthCm > maxCm || widthCm > maxCm || heightCm > maxCm;
-
-  if (over) {
-    warnings.push("out_of_expected_range");
-    context.maxExpectedCm = maxCm;
-    context.observed = { lengthCm, widthCm, heightCm };
+  for (const rule of rules) {
+    const result = rule(e);
+    if (result.context) Object.assign(context, result.context);
+    if (result.warnings?.length) warnings.push(...result.warnings);
+    if (result.fatals?.length) {
+      fatals.push(...result.fatals);
+      return { fatals, warnings, context };
+    }
   }
 
   return { fatals, warnings, context };
@@ -33,4 +27,37 @@ export function validateNormalized(e: NormalizedPackageScanEvent): ValidationRes
 
 function isFinitePositive(n: number) {
   return Number.isFinite(n) && n > 0;
+}
+
+type RuleResult = {
+  fatals?: ReasonCode[];
+  warnings?: ReasonCode[];
+  context?: Record<string, unknown>;
+};
+
+type ValidationRule = (e: NormalizedPackageScanEvent) => RuleResult;
+
+const rules: ValidationRule[] = [requireValidDimensions, warnIfOutOfExpectedRange];
+
+function requireValidDimensions(e: NormalizedPackageScanEvent): RuleResult {
+  const { lengthCm, widthCm, heightCm } = e.package.dimensions;
+
+  if (!isFinitePositive(lengthCm) || !isFinitePositive(widthCm) || !isFinitePositive(heightCm)) {
+    return { fatals: ["invalid_dimensions"] };
+  }
+
+  return {};
+}
+
+function warnIfOutOfExpectedRange(e: NormalizedPackageScanEvent): RuleResult {
+  const { lengthCm, widthCm, heightCm } = e.package.dimensions;
+  const maxCm = 500;
+  const over = lengthCm > maxCm || widthCm > maxCm || heightCm > maxCm;
+
+  if (!over) return {};
+
+  return {
+    warnings: ["out_of_expected_range"],
+    context: { maxExpectedCm: maxCm, observed: { lengthCm, widthCm, heightCm } }
+  };
 }
